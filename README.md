@@ -2,7 +2,7 @@
 
 > **Open-source statistical arbitrage platform.** Local-first with optional Supabase scaling.
 
-**HedgeVision** is a production-ready quantitative trading platform for stat-arb strategies. Python backend (FastAPI) + React frontend (Vite/TypeScript). Discover cointegrated pairs, backtest strategies, and run paper trading simulations — **zero external dependencies required**.
+**HedgeVision** is an open-source research and paper-trading platform for stat-arb strategies. Python backend (FastAPI) + React frontend (Vite/TypeScript). Discover cointegrated pairs, backtest strategies, and run paper trading simulations — **zero external dependencies required**.
 
 Built for **local development by default**. SQLite, paper broker, and rule-based intel run out of the box. Supabase (Postgres), external LLMs (OpenAI/Anthropic/Ollama), and live exchange brokers (CCXT) are **explicit opt-ins**.
 
@@ -10,6 +10,8 @@ Built by **Ayush Verma**, a [Python & AI Systems Engineer](https://ayushv.dev). 
 
 This is part of **SuperIntel** — a fully autonomous trading ecosystem. HedgeVision is the first public component. More OSS modules dropping soon.
 
+[![CI](https://github.com/ayush108108/hedgevision/actions/workflows/ci.yml/badge.svg)](https://github.com/ayush108108/hedgevision/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ayush108108/hedgevision)](https://github.com/ayush108108/hedgevision/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Node 16+](https://img.shields.io/badge/node-16+-green.svg)](https://nodejs.org/)
@@ -139,7 +141,7 @@ make help            # Show all commands
 - **Charts**: Lightweight Canvas + ECharts
 - **State**: Zustand (persisted to localStorage)
 - **Data Fetching**: TanStack Query (react-query)
-- **Testing**: Pytest (90%+ coverage) + Vitest
+- **Testing**: Pytest + Vitest (CI runs syntax + FDR-BH unit tests)
 
 ### Directory Structure
 
