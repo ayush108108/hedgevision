@@ -1,5 +1,3 @@
-
-
 # HedgeVision
 
 > **Open-source statistical arbitrage platform.** Local-first with optional Supabase scaling.

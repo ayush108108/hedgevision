@@ -292,6 +292,9 @@ async def get_cointegration_screener_pairs(
     min_score: float = Query(
         60.0, ge=0.0, le=100.0, description="Minimum overall score"
     ),
+    require_fdr_pass: bool = Query(
+        False, description="Only return pairs that pass Benjamini-Hochberg FDR control (q <= 0.05)"
+    ),
 ) -> UnifiedScreenerResponse:
     """
     Get top cointegrated pairs. Canonical endpoint for cointegration screening.
@@ -306,13 +309,24 @@ async def get_cointegration_screener_pairs(
             try:
                 with sqlite3.connect(db_path, timeout=5.0) as conn:
                     conn.row_factory = sqlite3.Row
+                    cols = {
+                        r[1]
+                        for r in conn.execute("PRAGMA table_info(cointegration_scores)").fetchall()
+                    }
+                    has_fdr = "fdr_qvalue" in cols and "fdr_pass" in cols
+                    fdr_select = (
+                        ", fdr_qvalue, fdr_pass"
+                        if has_fdr
+                        else ", NULL AS fdr_qvalue, NULL AS fdr_pass"
+                    )
+                    fdr_filter = "AND fdr_pass = 1" if (require_fdr_pass and has_fdr) else ""
                     rows = conn.execute(
-                        """
+                        f"""
                         SELECT asset1_symbol, asset2_symbol, test_date, overall_score,
                                eg_pvalue, eg_is_cointegrated, beta_coefficient,
-                               half_life_days, sharpe_ratio
+                               half_life_days, sharpe_ratio{fdr_select}
                         FROM cointegration_scores
-                        WHERE granularity = ? AND overall_score >= ?
+                        WHERE granularity = ? AND overall_score >= ? {fdr_filter}
                         ORDER BY overall_score DESC
                         LIMIT ?
                         """,
@@ -326,6 +340,8 @@ async def get_cointegration_screener_pairs(
                 primary_value = float(row["overall_score"] or 0.0)
                 half_life = float(row["half_life_days"] or 0.0)
                 pvalue = float(row["eg_pvalue"] or 1.0)
+                fdr_qvalue = float(row["fdr_qvalue"]) if row["fdr_qvalue"] is not None else None
+                fdr_pass = bool(row["fdr_pass"]) if row["fdr_pass"] is not None else None
 
                 if primary_value >= 85:
                     strength = "strong"
@@ -369,6 +385,8 @@ async def get_cointegration_screener_pairs(
                     setattr(item, "trading_suitability", suitability)
                     setattr(item, "risk_level", risk)
                     setattr(item, "eg_pvalue", pvalue)
+                    setattr(item, "fdr_qvalue", fdr_qvalue)
+                    setattr(item, "fdr_pass", fdr_pass)
                     setattr(item, "eg_is_cointegrated", bool(row["eg_is_cointegrated"]))
                     setattr(item, "beta_coefficient", row["beta_coefficient"])
                     setattr(item, "half_life_days", half_life)
@@ -385,7 +403,10 @@ async def get_cointegration_screener_pairs(
                 data_age_hours=0.0,
                 cache_status="sqlite",
                 granularity=granularity,
-                filters_applied={"min_score": min_score},
+                filters_applied={
+                    "min_score": min_score,
+                    "require_fdr_pass": require_fdr_pass,
+                },
             )
 
         response = supabase.client.rpc(

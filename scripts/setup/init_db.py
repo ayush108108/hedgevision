@@ -90,6 +90,8 @@ def init_db() -> None:
             overall_score REAL,
             eg_is_cointegrated INTEGER,
             eg_pvalue REAL,
+            fdr_qvalue REAL,
+            fdr_pass INTEGER,
             beta_coefficient REAL,
             half_life_days REAL,
             sharpe_ratio REAL,

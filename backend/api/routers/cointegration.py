@@ -843,6 +843,8 @@ async def _store_test_result(result, max_retries: int = 3) -> str:
                     overall_score REAL,
                     eg_is_cointegrated INTEGER,
                     eg_pvalue REAL,
+                    fdr_qvalue REAL,
+                    fdr_pass INTEGER,
                     beta_coefficient REAL,
                     half_life_days REAL,
                     sharpe_ratio REAL,
@@ -886,7 +888,16 @@ async def _store_test_result(result, max_retries: int = 3) -> str:
                     json.dumps(payload),
                 ),
             )
-            return str(cursor.lastrowid)
+            last_id = str(cursor.lastrowid)
+        # Recompute Benjamini-Hochberg FDR q-values for this (test_date, granularity) family
+        from api.utils.multiple_testing import apply_fdr_to_sqlite_scores
+
+        apply_fdr_to_sqlite_scores(
+            db_path,
+            test_date=result.test_date,
+            granularity=result.granularity,
+        )
+        return last_id
 
     # Main storage logic with comprehensive error handling
     try:
