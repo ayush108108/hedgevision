@@ -81,6 +81,7 @@ crypto_core:
     - BCH-USD
     - ETC-USD
     - XLM-USD
+    - XNO-USD
 
 # -----------------------------------------------------------------------------
 # SECTION B: MACRO MONITORING UNIVERSE (The Dashboard)

@@ -69,6 +69,7 @@ TICKER_TO_NAME_MAPPING = {
     'BCH-USD': 'Bitcoin Cash',
     'ETC-USD': 'Ethereum Classic',
     'XLM-USD': 'Stellar',
+    'XNO-USD': 'Nano',
     
     # Macro Monitor
     'SPY': 'S&P 500 ETF',
